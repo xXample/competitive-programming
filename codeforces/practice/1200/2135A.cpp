@@ -16,13 +16,39 @@ const int INF = 1e9;
 const ll LINF = 1e18;
 
 void solve() {
+    // Get n & array
     int n; 
     cin >> n;
-    vi a(n);
-    for (auto &i : a) cin >> i;
 
+    // int a[n+1]{0};
+    vector<int> a(n+1, 0);
+    for (int i = 1; i <= n; ++i) 
+        cin >> a[i];
 
+    // Queue to obtain latest indicies of each a[i] value.
+    // deque<int> indicies[n+1];
+    vector<deque<int>> indicies(n+1, deque<int>());
+    for (int i = 1; i <= n; ++i) indicies[i];
 
+    // Dp array
+    int dp[n+1]{0};
+
+    // Fill DP array
+    for (int i = 1; i <= n; ++i) {
+        // Log index of current value
+        dp[i] = dp[i-1];
+        indicies[a[i]].emplace_back(i);
+
+        // Update queue of indicies latest a[i] values of value a[i]
+        if (indicies[a[i]].size() > a[i]) indicies[a[i]].pop_front();
+        
+        // Case where we include a[i] in subarray
+        if (indicies[a[i]].size() == a[i]) {
+            int x = indicies[a[i]].front();
+            dp[i] = max(dp[i-1], dp[x - 1] + a[i]);
+        }
+    }
+    cout << dp[n] << '\n';
 }
 
 /*
@@ -37,19 +63,10 @@ if cnt_a[i] < a[i], then that block cannot be used... remove it post-haste!
 The solution is not to reduce it to a bunch of possible blocks, and then figure out which inconsistent ones to remove. 
 I have to do something else. 
 
-The problem reduces to a simpler one. 
-I KNOW that answer is <= n.
-if the answer is n, this is evident, and we're done. 
-If the answer is n-1, the answer is also evident, and we're done (all but one element is the same, and they're all n-1)
-If the answer is n-2, the answer is... sort evident. 
-
-A large array with 1 value dominating the population... this is clear. 
-
-Can I determine if the first element is in the array or not? 
-
-Read the number value. Try to read off a section. If done, add to total. If reach end, don't. 
-If you're not done, and you "run into" a number... you must decide to keep it or not. 
-
+There is a DP solution. 
+Given the input of the array, for the nth index. 
+If the array is empty, return 0
+Otherwise, find the a_i-th largest index x in [a1, a2, ..., ai] where ax = ai, and return max(dp(x-1) + ai, dp(i-1))
 */
 
 
