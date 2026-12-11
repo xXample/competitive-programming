@@ -27,8 +27,10 @@ void solve() {
     vector<int> col(m, 0);
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < m; ++j) {
-            ++row[i];
-            ++col[j];
+            if (a[i][j] == a_max) {
+                ++row[i];
+                ++col[j];
+            }
         }
     }
 
